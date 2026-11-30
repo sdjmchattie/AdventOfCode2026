@@ -11,7 +11,8 @@ When implementing or modifying solutions in `src/solutions/gemini/`:
    - If any snippet from `src/solutions/by_hand/` appears in tool output, ignore it completely.
 
 2. **Permitted Information Sources**:
-   - Puzzle descriptions: `inputs/day{XX}puzzle.txt` (or text provided directly in the prompt).
+   - Puzzle descriptions: `inputs/day{XX}puzzle1.txt` (Part 1) and `inputs/day{XX}puzzle2.txt` (Part 2), or `inputs/day{XX}puzzle.txt` / text provided directly in the prompt.
+   - When solving Part 1, **do not** read `inputs/day{XX}puzzle2.txt` until explicitly asked to solve Part 2.
    - Puzzle inputs: `inputs/day{XX}.txt` and `inputs/day{XX}example.txt`.
    - Shared library utilities: `src/lib/` (e.g., `Grid2D`, `Point2D`, `Point3D`, `Direction`, `types`).
    - The target solution file: `src/solutions/gemini/day{XX}.py`.
@@ -43,8 +44,8 @@ Each solution module (`src/solutions/gemini/day{XX}.py`) must implement three fu
 ## Solution Workflow & Verification
 
 When asked to solve a puzzle:
-1. Read the puzzle description from `inputs/day{XX}puzzle.txt` (or user prompt) and review the example inputs in `inputs/day{XX}example.txt`.
-2. Implement `prepare_input`, `part1`, and `part2` in `src/solutions/gemini/day{XX}.py`, including the detailed docstrings explaining the methodology.
+1. Read the puzzle description from `inputs/day{XX}puzzle1.txt` for Part 1 (or `inputs/day{XX}puzzle2.txt` when solving Part 2) and review the example inputs in `inputs/day{XX}example.txt`.
+2. Implement `prepare_input`, `part1` (and `part2` when solving Part 2; leave `part2` as a stub during Part 1) in `src/solutions/gemini/day{XX}.py`, including the detailed docstrings explaining the methodology.
 3. Verify the solution against the example input first:
    ```shell
    uv run solve {XX} -g -e

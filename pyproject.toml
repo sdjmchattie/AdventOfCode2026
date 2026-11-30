@@ -17,3 +17,4 @@ dev = [
 
 [project.scripts]
 solve = "main:solve"
+fetch = "fetch:main"
