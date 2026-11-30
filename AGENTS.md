@@ -57,3 +57,20 @@ When asked to solve a puzzle:
 5. **Mandatory Linting Step**:
    - After writing or modifying any solution, run `./lint.sh`.
    - Fix any formatting or linting issues flagged by Ruff until the command exits cleanly.
+
+## Performance & Timeout Policy
+
+Advent of Code solutions should run quickly on the full input (typically well under 30 seconds):
+
+1. **30-Second Budget**:
+   - Do not let a brute-force or unoptimized solution run indefinitely.
+   - When running `uv run solve {XX} -g`, set a short notification timeout (e.g., 15–30 seconds).
+   - If the command does not finish within 30 seconds—or if progress output shows it will clearly exceed 30 seconds—immediately kill the background task.
+
+2. **Progress Tracking for Heavy Loops**:
+   - If you suspect a solution might be computationally expensive on the full input, add lightweight periodic progress logging (e.g., printing iteration count / percentage every N steps or seconds) while testing.
+   - Use that output to estimate total runtime early; abandon and kill the run as soon as it's clear it won't finish within 30 seconds.
+   - Remove temporary progress logging once the solution is optimized so final stdout stays clean.
+
+3. **Optimize on Timeout**:
+   - When a run is abandoned, analyze the bottleneck against the full input's scale and switch to a more efficient approach (e.g., memoization, dynamic programming, cycle detection, mathematical/closed-form reduction, or pruning).
