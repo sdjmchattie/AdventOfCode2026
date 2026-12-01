@@ -11,7 +11,6 @@ def part1(input: PuzzleInput) -> None:
     Explain the objective, algorithm, data structures, and reasoning
     behind why this solution works for the puzzle.
     """
-    pass
 
 
 def part2(input: PuzzleInput) -> None:
@@ -20,4 +19,3 @@ def part2(input: PuzzleInput) -> None:
     Explain how Part 2 expands on Part 1, the scaling/optimizations needed,
     and why this approach solves the puzzle.
     """
-    pass
