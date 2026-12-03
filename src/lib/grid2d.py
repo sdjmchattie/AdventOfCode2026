@@ -1,5 +1,11 @@
+from collections.abc import Generator
+
 from lib.direction import ALL_DIRS, Direction
 from lib.point2d import Point2D
+
+
+class UnboundedGridError(ValueError):
+    pass
 
 
 class Grid2D[T]:
@@ -17,43 +23,6 @@ class Grid2D[T]:
     @unbounded.setter
     def unbounded(self, value: bool) -> None:
         self._unbounded = value
-
-    def __getitem__(self, key: tuple[int, int]) -> T:
-        x, y = key
-        point = Point2D(x, y)
-        self._check_range(point)
-
-        return self.grid.get(point, self.default)
-
-    def __setitem__(self, key: tuple[int, int], value: T) -> None:
-        x, y = key
-        point = Point2D(x, y)
-        self._check_range(point)
-        self.grid[point] = value
-
-    def __repr__(self):
-        return f"Grid2D(width={self.width}, height={self.height}, unbounded={self.unbounded}, default={self.default})"
-
-    def __str__(self):
-        if self.unbounded:
-            return self.__repr__()
-
-        return "\n".join(
-            [
-                "".join(
-                    str(self.grid.get(Point2D(x, y), self.default))
-                    for x in range(self.width)
-                )
-                for y in range(self.height)
-            ]
-        )
-
-    def _check_range(self, point: Point2D[int]) -> None:
-        if self.unbounded:
-            return
-
-        if not 0 <= point.x < self.width or not 0 <= point.y < self.height:
-            raise IndexError("Grid index out of range")
 
     @classmethod
     def from_data(cls, data: list[list[T]], unbounded: bool = False) -> "Grid2D[T]":
@@ -98,3 +67,53 @@ class Grid2D[T]:
                 return k.x, k.y
 
         return None
+
+    def values_in_direction(self, x: int, y: int, direction: Direction) -> Generator[T]:
+        if self.unbounded:
+            raise UnboundedGridError(
+                "Cannot get values in direction for unbounded grid"
+            )
+
+        while True:
+            x, y = direction.move(x, y)
+            try:
+                yield self[x, y]
+            except IndexError:
+                return
+
+    def __getitem__(self, key: tuple[int, int]) -> T:
+        x, y = key
+        point = Point2D(x, y)
+        self._check_range(point)
+
+        return self.grid.get(point, self.default)
+
+    def __setitem__(self, key: tuple[int, int], value: T) -> None:
+        x, y = key
+        point = Point2D(x, y)
+        self._check_range(point)
+        self.grid[point] = value
+
+    def __repr__(self):
+        return f"Grid2D(width={self.width}, height={self.height}, unbounded={self.unbounded}, default={self.default})"
+
+    def __str__(self):
+        if self.unbounded:
+            return self.__repr__()
+
+        return "\n".join(
+            [
+                "".join(
+                    str(self.grid.get(Point2D(x, y), self.default))
+                    for x in range(self.width)
+                )
+                for y in range(self.height)
+            ]
+        )
+
+    def _check_range(self, point: Point2D[int]) -> None:
+        if self.unbounded:
+            return
+
+        if not 0 <= point.x < self.width or not 0 <= point.y < self.height:
+            raise IndexError("Grid index out of range")
