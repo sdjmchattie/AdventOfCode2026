@@ -10,7 +10,11 @@ When implementing or modifying solutions in `src/solutions/gemini/`:
    - When searching the codebase (e.g. via `grep`, file search, or terminal commands), scope searches explicitly to `src/solutions/gemini/`, `src/lib/`, or `inputs/`, or exclude `src/solutions/by_hand/`.
    - If any snippet from `src/solutions/by_hand/` appears in tool output, ignore it completely.
 
-2. **Permitted Information Sources**:
+2. **Do Not Use Online Resources for Solutions**:
+   - Never use web search, browser tools, `curl`, or any other network/online resource to look up, discover, hint at, or verify puzzle solutions, algorithms, or answers for Advent of Code puzzles (including GitHub repositories, Reddit threads, blogs, or any external websites).
+   - Derive all solutions independently from the local puzzle descriptions, inputs, and shared library utilities.
+
+3. **Permitted Information Sources**:
    - Puzzle descriptions: `inputs/day{XX}puzzle1.txt` (Part 1) and `inputs/day{XX}puzzle2.txt` (Part 2), or `inputs/day{XX}puzzle.txt` / text provided directly in the prompt.
    - When solving Part 1, **do not** read `inputs/day{XX}puzzle2.txt` until explicitly asked to solve Part 2.
    - Puzzle inputs: `inputs/day{XX}.txt` and `inputs/day{XX}example.txt`.
