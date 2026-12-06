@@ -76,11 +76,6 @@ def _coords_after(x: int, y: int, dist: int) -> set[tuple[int]]:
 
 
 def part2(input: PuzzleInput) -> None:
-    min_x = 20
-    max_x = 60
-    min_y = 26
-    max_y = 66
-
     from_1 = _coords_after(47, 30, _distance_between("1", "2026", input))
     from_2 = _coords_after(29, 59, _distance_between("2", "2026", input))
     from_3 = _coords_after(56, 35, _distance_between("3", "2026", input))

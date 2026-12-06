@@ -175,9 +175,7 @@ def _embed_grid(adj: AdjacencyList, side: int) -> dict[int, tuple[int, int]]:
         for c in range(1, side):
             candidates = (adj[grid[r - 1][c]] & adj[grid[r][c - 1]]) - visited
             if len(candidates) != 1:
-                raise ValueError(
-                    f"Ambiguous interior node at ({r}, {c}): {candidates}"
-                )
+                raise ValueError(f"Ambiguous interior node at ({r}, {c}): {candidates}")
             node = next(iter(candidates))
             grid[r][c] = node
             visited.add(node)
