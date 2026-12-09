@@ -34,19 +34,31 @@ class _ArticleExtractor(HTMLParser):
             return
 
         if self._in_article:
-            self._depth += 1
+            if tag == "article":
+                self._depth += 1
             self._buf.append(self.get_starttag_text() or f"<{tag}>")
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self._in_article:
+            self._buf.append(self.get_starttag_text() or f"<{tag}/>")
+
+    def handle_startendtag(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> None:
+        if self._in_article:
+            self._buf.append(self.get_starttag_text() or f"<{tag}/>")
 
     def handle_endtag(self, tag: str) -> None:
         if not self._in_article:
             return
-        self._depth -= 1
-        if self._depth == 0:
-            self.articles.append("".join(self._buf))
-            self._in_article = False
-            self._buf = []
-        else:
-            self._buf.append(f"</{tag}>")
+        if tag == "article":
+            self._depth -= 1
+            if self._depth == 0:
+                self.articles.append("".join(self._buf))
+                self._in_article = False
+                self._buf = []
+                return
+        self._buf.append(f"</{tag}>")
 
     def handle_data(self, data: str) -> None:
         if self._in_article:
@@ -91,6 +103,8 @@ class _ArticleToMarkdown(HTMLParser):
             if not self._in_pre:
                 self._out.append("**")
         elif tag == "li":
+            if self._out and not self._out[-1].endswith("\n"):
+                self._out.append("\n")
             self._out.append("- ")
         elif tag == "a":
             self._link_href = attr_dict.get("href")
