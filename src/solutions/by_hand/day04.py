@@ -30,7 +30,7 @@ def _required_instructions(pattern: str) -> int:
 
 
 def part1(input: PuzzleInput) -> None:
-    print(reduce(lambda acc, val: _required_instructions(val) + acc, input, 0))
+    print(reduce(lambda acc, val: _required_instructions(val) + int(acc), input, 0))
 
 
 def part2(input: PuzzleInput) -> None:

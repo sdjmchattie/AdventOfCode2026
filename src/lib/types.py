@@ -1,3 +1,3 @@
-from typing import TypeVar
+from typing import Any
 
-PuzzleInput = TypeVar("PuzzleInput")
+PuzzleInput = Any

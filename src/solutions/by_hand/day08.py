@@ -5,7 +5,7 @@ def prepare_input(file_content: list[str]) -> PuzzleInput:
     return [line.split(": ")[1] for line in file_content]
 
 
-def _create_key(seed: str, min_length: str) -> str:
+def _create_key(seed: str, min_length: int) -> str:
     step = 0
     key = seed
     while len(key) < min_length:

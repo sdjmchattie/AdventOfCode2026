@@ -1,4 +1,4 @@
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 
 from lib.direction import ALL_DIRS, Direction
 from lib.point2d import Point2D
@@ -53,7 +53,7 @@ class Grid2D[T]:
             return None
 
     def adjacent_values(
-        self, x: int, y: int, dirs: list[Direction] = ALL_DIRS
+        self, x: int, y: int, dirs: Iterable[Direction] = ALL_DIRS
     ) -> list[T]:
         values = []
         for direction in dirs:

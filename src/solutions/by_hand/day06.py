@@ -17,10 +17,10 @@ def prepare_input(file_content: list[str]) -> PuzzleInput:
     return paths
 
 
-def _reachable_after(start: str, dist: int, paths: dict[str, list[str]]) -> list[str]:
+def _reachable_after(start: str, dist: int, paths: dict[str, list[str]]) -> set[str]:
     seen = set()
     next = {start}
-    for step in range(dist):
+    for _ in range(dist):
         queue = deque(next)
         next = set()
         while queue:
@@ -39,7 +39,11 @@ def part1(input: PuzzleInput) -> None:
     corners = [f for f, t in input.items() if len(t) == 2]
     reachable = [_reachable_after(corner, n - 1, input) for corner in corners]
 
-    print(next(iter(reduce(lambda acc, new: acc & new, reachable, set(input.keys())))))
+    print(
+        next(
+            iter(reduce(lambda acc, new: set(acc) & new, reachable, set(input.keys())))
+        )
+    )
 
 
 def _distance_between(start: str, end: str, paths: dict[str, list[str]]) -> int:
@@ -64,7 +68,7 @@ def _distance_between(start: str, end: str, paths: dict[str, list[str]]) -> int:
     raise ValueError("End light cannot be reached from start light.")
 
 
-def _coords_after(x: int, y: int, dist: int) -> set[tuple[int]]:
+def _coords_after(x: int, y: int, dist: int) -> set:
     coords = set()
     for dx in range(dist + 1):
         dy = dist - dx

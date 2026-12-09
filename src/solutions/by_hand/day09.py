@@ -243,5 +243,4 @@ def part1(circuit: Grid2D[Segment]):
 
 def part2(circuit: Grid2D[Segment]):
     _solve(circuit, short_loop_rule=True)
-    print(circuit)
     print(_time_to_print(circuit))

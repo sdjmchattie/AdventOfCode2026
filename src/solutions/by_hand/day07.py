@@ -11,17 +11,17 @@ def prepare_input(file_content: list[str]) -> PuzzleInput:
 @dataclass
 class Instruction:
     name: str
-    coord: tuple[int] | None
+    coord: tuple[int, ...] | None
     relative_to: str | None
-    relative_coord: tuple[int] | None
-    between: tuple[str] | None
+    relative_coord: tuple[str, ...] | None
+    between: tuple[str, str] | None
 
     @property
     def resolved(self) -> bool:
         return self.coord is not None
 
 
-def _parse_instructions(input: PuzzleInput) -> list[Instruction]:
+def _parse_instructions(input: list[str]) -> list[Instruction]:
     instructions = []
     for line in input:
         place, *rest = line.split(" ")
@@ -97,6 +97,11 @@ def part1(input: PuzzleInput) -> None:
     instructions = _parse_instructions(input)
     _resolve_instructions(instructions)
     shovel = next(i for i in instructions if i.name == "SHOVEL")
+
+    if not shovel.coord:
+        print("No shovel coordinates found!")
+        return
+
     print(f"{shovel.coord[0]},{shovel.coord[1]}")
 
 
@@ -185,7 +190,7 @@ def _solve_equations(
 
 def _extract_locations(
     matrix: list[list[Fraction]], index: dict[str, int]
-) -> dict[str, tuple[int]]:
+) -> dict[str, tuple[Fraction, ...]]:
     locations = {}
     inverse_index = {v: k for k, v in index.items()}
 

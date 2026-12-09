@@ -2,7 +2,7 @@ from lib.grid2d import Grid2D
 from lib.types import PuzzleInput
 
 
-def prepare_input(file_content: list[str]) -> PuzzleInput:
+def prepare_input(file_content: list[list[str]]) -> PuzzleInput:
     return Grid2D.from_data(file_content)
 
 

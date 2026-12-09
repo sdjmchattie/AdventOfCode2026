@@ -1,11 +1,14 @@
 from collections import defaultdict, deque
 from fractions import Fraction
+from typing import Literal
 
 from lib.point2d import Point2D
 from lib.types import PuzzleInput
 
 type Instruction = (
-    tuple[str, int, int] | tuple[str, int, int, str] | tuple[str, str, str]
+    tuple[Literal["at"], int, int]
+    | tuple[Literal["from"], int, int, str]
+    | tuple[Literal["between"], str, str]
 )
 
 

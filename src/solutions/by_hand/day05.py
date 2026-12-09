@@ -1,9 +1,10 @@
 from collections import deque
+from collections.abc import Callable
 
 from lib.types import PuzzleInput
 
 
-def _append_func(val: str) -> callable[str, str]:
+def _append_func(val: str) -> Callable[[str], str]:
     def func(x: str) -> str:
         if x == "0":
             return val
@@ -13,28 +14,28 @@ def _append_func(val: str) -> callable[str, str]:
     return func
 
 
-def _prod_func(val: str) -> callable[str, str]:
+def _prod_func(val: str) -> Callable[[str], str]:
     def func(x: str) -> str:
         return str(int(x) * int(val))
 
     return func
 
 
-def _div_func(val: str) -> callable[str, str]:
+def _div_func(val: str) -> Callable[[str], str]:
     def func(x: str) -> str:
         return str(int(x) // int(val))
 
     return func
 
 
-def _oct_func() -> callable[str, str]:
+def _oct_func() -> Callable[[str], str]:
     def func(x: str) -> str:
         return oct(int(x))[2:]
 
     return func
 
 
-def _bksp_func() -> callable[str, str]:
+def _bksp_func() -> Callable[[str], str]:
     def func(x: str) -> str:
         if len(x) == 1:
             return "0"
@@ -73,8 +74,8 @@ def prepare_input(file_content: list[str]) -> PuzzleInput:
 
 
 def reachable_values(
-    button_funcs: list[callable], max_presses: int = 9**10, max_digits: int = 9**10
-) -> list[int]:
+    button_funcs: list[Callable], max_presses: int = 9**10, max_digits: int = 9**10
+) -> set[int]:
     reachable = {0}
     queue = deque((("0", max_presses),))
     while queue:
