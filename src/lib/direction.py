@@ -15,6 +15,9 @@ class Direction(Enum):
         dx, dy = self.value
         return x + dx, y + dy
 
+    def opposite(self) -> "Direction":
+        return Direction((self.value[0] * -1, self.value[1] * -1))
+
 
 ALL_DIRS = [
     Direction.N,

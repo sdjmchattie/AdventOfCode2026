@@ -68,7 +68,9 @@ class Grid2D[T]:
 
         return None
 
-    def values_in_direction(self, x: int, y: int, direction: Direction) -> Generator[T]:
+    def values_in_direction(
+        self, x: int, y: int, direction: Direction
+    ) -> Generator[T | None]:
         if self.unbounded:
             raise UnboundedGridError(
                 "Cannot get values in direction for unbounded grid"
@@ -81,7 +83,7 @@ class Grid2D[T]:
             except IndexError:
                 return
 
-    def __getitem__(self, key: tuple[int, int]) -> T:
+    def __getitem__(self, key: tuple[int, int]) -> T | None:
         x, y = key
         point = Point2D(x, y)
         self._check_range(point)
@@ -101,10 +103,14 @@ class Grid2D[T]:
         if self.unbounded:
             return self.__repr__()
 
+        default = self.default
+        if default is None:
+            default = " "
+
         return "\n".join(
             [
                 "".join(
-                    str(self.grid.get(Point2D(x, y), self.default))
+                    str(self.grid.get(Point2D(x, y), default))
                     for x in range(self.width)
                 )
                 for y in range(self.height)
