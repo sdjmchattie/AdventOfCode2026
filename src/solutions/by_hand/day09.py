@@ -110,8 +110,7 @@ def prepare_input(file_content: list[str]) -> Grid2D[Segment]:
     grid = Grid2D.from_data(board)
     for x in range(grid.width):
         for y in range(grid.height):
-            segment = grid[x, y]
-            if segment is None:
+            if (segment := grid[x, y]) is None or segment.resolved:
                 continue
 
             if x == 0:
@@ -140,8 +139,7 @@ def _apply_pair_rules(circuit: Grid2D[Segment]) -> bool:
         changed = False
         for x in range(circuit.width):
             for y in range(circuit.height):
-                segment = circuit[x, y]
-                if segment is None or segment.resolved:
+                if (segment := circuit[x, y]) is None or segment.resolved:
                     continue
 
                 for two_state, opp_state in (
@@ -161,8 +159,56 @@ def _apply_pair_rules(circuit: Grid2D[Segment]) -> bool:
     return return_val
 
 
+def _find_loop(circuit: Grid2D[Segment], x: int, y: int) -> set[tuple]:
+    processed = set()
+    loop = {(x, y)}
+
+    # Return early if this is not an unknown starting location
+    if (start := circuit[x, y]) is not None and start.resolved:
+        return loop
+
+    while coords := next(iter(loop - processed), None):
+        processed.add(coords)
+        sx, sy = coords
+        if (segment := circuit[sx, sy]) is None:
+            continue
+
+        for dir in {k for k, v in segment.edges.items() if v == State.ON}:
+            loop.add(dir.move(sx, sy))
+
+    return loop
+
+
 def _apply_loop_rule(circuit: Grid2D[Segment]) -> bool:
-    return False
+    return_val = False
+
+    # Check for horizontal loop end pairs
+    for x in range(circuit.width - 1):
+        for y in range(circuit.height):
+            if (left := circuit[x, y]) is None or (right := circuit[x + 1, y]) is None:
+                continue
+
+            left_loop = _find_loop(circuit, x, y)
+            right_loop = _find_loop(circuit, x + 1, y)
+            if len(left_loop) > 1 and left_loop == right_loop:
+                left.edges[Direction.E] = State.OFF
+                right.edges[Direction.W] = State.OFF
+                return_val = True
+
+    # Check for vertical loop end pairs
+    for x in range(circuit.width):
+        for y in range(circuit.height - 1):
+            if (top := circuit[x, y]) is None or (bottom := circuit[x, y + 1]) is None:
+                continue
+
+            top_loop = _find_loop(circuit, x, y)
+            bottom_loop = _find_loop(circuit, x, y + 1)
+            if len(top_loop) > 1 and top_loop == bottom_loop:
+                top.edges[Direction.S] = State.OFF
+                bottom.edges[Direction.N] = State.OFF
+                return_val = True
+
+    return return_val
 
 
 def _solve(circuit: Grid2D[Segment], short_loop_rule: bool = False):
@@ -181,8 +227,7 @@ def _time_to_print(circuit: Grid2D[Segment]) -> int:
     time_to_print = 0
     for y in range(circuit.height):
         for x in range(circuit.width):
-            segment = circuit[x, y]
-            if segment is None:
+            if (segment := circuit[x, y]) is None:
                 continue
 
             factor = 1 + y + 1000 * x
@@ -198,4 +243,5 @@ def part1(circuit: Grid2D[Segment]):
 
 def part2(circuit: Grid2D[Segment]):
     _solve(circuit, short_loop_rule=True)
+    print(circuit)
     print(_time_to_print(circuit))
