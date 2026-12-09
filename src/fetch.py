@@ -42,12 +42,6 @@ class _ArticleExtractor(HTMLParser):
         if self._in_article:
             self._buf.append(self.get_starttag_text() or f"<{tag}/>")
 
-    def handle_startendtag(
-        self, tag: str, attrs: list[tuple[str, str | None]]
-    ) -> None:
-        if self._in_article:
-            self._buf.append(self.get_starttag_text() or f"<{tag}/>")
-
     def handle_endtag(self, tag: str) -> None:
         if not self._in_article:
             return
