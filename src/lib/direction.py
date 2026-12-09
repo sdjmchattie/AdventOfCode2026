@@ -19,7 +19,7 @@ class Direction(Enum):
         return Direction((self.value[0] * -1, self.value[1] * -1))
 
 
-ALL_DIRS = [
+ALL_DIRS = {
     Direction.N,
     Direction.NE,
     Direction.E,
@@ -28,4 +28,11 @@ ALL_DIRS = [
     Direction.SW,
     Direction.W,
     Direction.NW,
-]
+}
+
+ORTHOGONAL_DIRS = {
+    Direction.N,
+    Direction.E,
+    Direction.S,
+    Direction.W,
+}
