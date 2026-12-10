@@ -1,5 +1,7 @@
+from collections import deque
 from collections.abc import Generator, Iterable
 from functools import reduce
+from heapq import heappop, heappush
 from itertools import groupby
 
 from lib.grid2d import Grid2D
@@ -20,33 +22,65 @@ def _find_in_row(
             yield (x, row)
 
 
-def _shortest_path(
-    starts: tuple[tuple[int, int], ...], goals: tuple[tuple[int, int], ...], region: Grid2D[str]
-) -> int:
-    dists = {starts: 0}
-    targets = {starts}
+def _precompute_distances(
+    goal: tuple[int, int], region: Grid2D[str]
+) -> dict[tuple[int, int], int]:
+    dists = {goal: 0}
+    queue = deque([goal])
 
-    while targets:
-        target = min(targets, key=lambda x: dists[x])
-        targets -= {target}
-        if target == goals:
-            return dists[target]
+    while queue:
+        x, y = queue.popleft()
+        next_dist = dists[(x, y)] + 1
 
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            new_target = []
-            for x, y in target:
-                nx = x + dx
-                ny = y + dy
-                if region[nx, ny] == "#":
-                    new_target.append((x, y))
-                else:
-                    new_target.append((nx, ny))
+            nx, ny = x + dx, y + dy
+            if region[nx, ny] != "#" and (nx, ny) not in dists:
+                dists[(nx, ny)] = next_dist
+                queue.append((nx, ny))
 
-            tuple_target = tuple(new_target)
+    return dists
 
-            if dists.get(tuple_target, 10**9) > dists[target] + 1:
-                dists[tuple_target] = dists[target] + 1
-                targets.add(tuple_target)
+
+def _shortest_path(
+    starts: tuple[tuple[int, int], ...],
+    goals: tuple[tuple[int, int], ...],
+    region: Grid2D[str],
+) -> int:
+    dist_maps = [_precompute_distances(goal, region) for goal in goals]
+
+    def heuristic(positions: tuple[tuple[int, int], ...]) -> int:
+        return max(dist_map[pos] for dist_map, pos in zip(dist_maps, positions))
+
+    start_h = heuristic(starts)
+    heap = [(start_h, start_h, starts)]
+    dists = {starts: 0}
+
+    while heap:
+        estimated_total, remaining, current = heappop(heap)
+        steps = estimated_total - remaining
+
+        if steps > dists[current]:
+            continue
+
+        if current == goals:
+            return steps
+
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            next_positions = tuple(
+                (x, y) if region[x + dx, y + dy] == "#" else (x + dx, y + dy)
+                for x, y in current
+            )
+
+            if next_positions == current:
+                continue
+
+            next_steps = steps + 1
+            if next_steps < dists.get(next_positions, 10**9):
+                dists[next_positions] = next_steps
+                next_remaining = heuristic(next_positions)
+                heappush(
+                    heap, (next_steps + next_remaining, next_remaining, next_positions)
+                )
 
     return -1
 
