@@ -20,49 +20,7 @@ def _find_in_row(
             yield (x, row)
 
 
-def _shortest_path_single(
-    start: tuple[int, int], goal: tuple[int, int], region: Grid2D[str]
-) -> int:
-    dists = {start: 0}
-    targets = {start}
-
-    while targets:
-        target = min(targets, key=lambda x: dists[x])
-        targets -= {target}
-        if target == goal:
-            return dists[target]
-
-        for nx, ny in (
-            (target[0] + 1, target[1]),
-            (target[0] - 1, target[1]),
-            (target[0], target[1] + 1),
-            (target[0], target[1] - 1),
-        ):
-            new_target = (nx, ny)
-            if (
-                region[nx, ny] != "#"
-                and dists.get(new_target, 10**9) > dists[target] + 1
-            ):
-                dists[new_target] = dists[target] + 1
-                targets.add(new_target)
-
-    return -1
-
-
-def _region_steps_individual_movements(region: Grid2D[str]) -> int:
-    robot_locs = _find_in_row("@", 1, region)
-    safety_locs = _find_in_row("S", region.height - 2, region)
-    pairs = zip(robot_locs, safety_locs)
-
-    return sum(_shortest_path_single(pair[0], pair[1], region) for pair in pairs)
-
-
-def part1(input: PuzzleInput) -> None:
-    region_steps = [_region_steps_individual_movements(region) for region in input]
-    print(reduce(lambda acc, x: int(acc) * x, region_steps, 1))
-
-
-def _shortest_path_grouped(
+def _shortest_path(
     starts: tuple[tuple[int, int], ...], goals: tuple[tuple[int, int], ...], region: Grid2D[str]
 ) -> int:
     dists = {starts: 0}
@@ -93,11 +51,24 @@ def _shortest_path_grouped(
     return -1
 
 
+def _region_steps_individual_movements(region: Grid2D[str]) -> int:
+    robot_locs = _find_in_row("@", 1, region)
+    safety_locs = _find_in_row("S", region.height - 2, region)
+    pairs = zip(robot_locs, safety_locs)
+
+    return sum(_shortest_path((pair[0],), (pair[1],), region) for pair in pairs)
+
+
+def part1(input: PuzzleInput) -> None:
+    region_steps = [_region_steps_individual_movements(region) for region in input]
+    print(reduce(lambda acc, x: int(acc) * x, region_steps, 1))
+
+
 def _region_steps_combined_movements(region: Grid2D[str]) -> int:
     robot_locs = _find_in_row("@", 1, region)
     safety_locs = _find_in_row("S", region.height - 2, region)
 
-    return _shortest_path_grouped(tuple(robot_locs), tuple(safety_locs), region)
+    return _shortest_path(tuple(robot_locs), tuple(safety_locs), region)
 
 
 def part2(input: PuzzleInput) -> None:
