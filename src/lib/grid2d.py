@@ -1,4 +1,4 @@
-from collections.abc import Generator, Iterable
+from collections.abc import Generator, Iterable, Sequence
 
 from lib.direction import ALL_DIRS, Direction
 from lib.point2d import Point2D
@@ -25,7 +25,9 @@ class Grid2D[T]:
         self._unbounded = value
 
     @classmethod
-    def from_data(cls, data: list[list[T]], unbounded: bool = False) -> "Grid2D[T]":
+    def from_data(
+        cls, data: Sequence[Sequence[T]], unbounded: bool = False
+    ) -> "Grid2D[T]":
         if unbounded:
             grid = cls(0, 0)
         else:
