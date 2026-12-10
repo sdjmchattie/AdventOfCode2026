@@ -15,17 +15,12 @@ def prepare_input(file_content: list[str]) -> PuzzleInput:
 def _shortest_path(
     start: tuple[int, int], goal: tuple[int, int], region: Grid2D[str]
 ) -> int:
-    dists = {
-        (x, y): 10**9
-        for x in range(start[0], goal[0] + 1)
-        for y in range(start[1], goal[1] + 1)
-    }
-    dists[start] = 0
-    unvisited = set(dists.keys())
+    dists = {start: 0}
+    targets = {start}
 
-    while unvisited:
-        target = min(unvisited, key=lambda x: dists[x])
-        unvisited -= {target}
+    while targets:
+        target = min(targets, key=lambda x: dists[x])
+        targets -= {target}
         if target == goal:
             return dists[target]
 
@@ -35,8 +30,13 @@ def _shortest_path(
             (target[0], target[1] + 1),
             (target[0], target[1] - 1),
         ):
-            if region[nx, ny] != "#" and dists[(nx, ny)] > dists[target] + 1:
-                dists[(nx, ny)] = dists[target] + 1
+            new_target = (nx, ny)
+            if (
+                region[nx, ny] != "#"
+                and dists.get(new_target, 10**9) > dists[target] + 1
+            ):
+                dists[new_target] = dists[target] + 1
+                targets.add(new_target)
 
     return -1
 
