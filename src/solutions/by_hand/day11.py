@@ -2,6 +2,7 @@ import operator
 
 PuzzleInput = list[tuple[str, int, str | None, int | None]]
 
+
 def prepare_input(file_content: list[str]) -> PuzzleInput:
     steps = []
     for line in file_content:
@@ -52,7 +53,9 @@ def _merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return merged
 
 
-def _clip(lo: int, hi: int, cond_op: str, threshold: int, taken: bool) -> tuple[int, int] | None:
+def _clip(
+    lo: int, hi: int, cond_op: str, threshold: int, taken: bool
+) -> tuple[int, int] | None:
     if (cond_op == "<" and taken) or (cond_op == ">" and not taken):
         hi = min(hi, threshold - 1 if taken else threshold)
     else:
@@ -66,7 +69,9 @@ def part2(input: PuzzleInput) -> None:
     for op, val, if_op, if_val in reversed(input):
         next_intervals = []
         for low, high in intervals:
-            inv_low, inv_high = (low - val, high - val) if op == "+" else (val - high, val - low)
+            inv_low, inv_high = (
+                (low - val, high - val) if op == "+" else (val - high, val - low)
+            )
 
             if if_op is None or if_val is None:
                 next_intervals.append((inv_low, inv_high))
